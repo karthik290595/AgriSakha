@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AgriSakha</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <style>
+    :root{
+      --kGreen:#21C26A;
+      --kDark:#0C0F10;
+      --kCard:#15191B;
+      --kCardAlt:#1B2023;
+      --kBrown:#6D4C41;
+      --text:#ffffff;
+      --text60:rgba(255,255,255,.6);
+      --text70:rgba(255,255,255,.7);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,Apple Color Emoji,Segoe UI Emoji;
+      background:var(--kDark);
+      color:var(--text);
+    }
+    .page{ position:relative; min-height:100vh; }
+    .content{ padding:16px; padding-bottom:140px; }
+
+    /* Splash */
+    .splash{
+      position:fixed; inset:0; background:linear-gradient(to bottom,var(--kGreen),var(--kDark));
+      display:flex; align-items:center; justify-content:center; z-index:9999;
+    }
+    .splash .icon{ font-size:80px; color:#fff; }
+    .splash h1{ margin:.6rem 0 0; font-size:36px; letter-spacing:1.2px }
+    .splash p{ margin:.3rem 0 0; color:var(--text70); font-style:italic }
+
+    /* Header */
+    .header-card{
+      display:flex; align-items:center; gap:12px;
+      padding:8px 12px 14px; border-radius:18px;
+      border:1px solid rgba(255,255,255,.06);
+      background:linear-gradient(180deg,#0E1315,#121618);
+    }
+    .logo{ width:42px; height:42px; border-radius:50%; background:var(--kGreen); display:grid; place-items:center; color:#000; }
+    .grow{ flex:1 }
+    .title{font-size:22px; font-weight:800; margin:0}
+    .subtitle{margin:2px 0 0; color:var(--text70); font-size:12px}
+    .icon-btn{ background:none; border:0; color:var(--text70); cursor:pointer; display:grid; place-items:center; }
+
+    /* Weather card */
+    .weather{
+      margin-top:16px; background:var(--kCard);
+      border:1px solid rgba(255,255,255,.12); border-radius:18px;
+      padding:14px; display:flex; align-items:center; gap:14px;
+    }
+    .circle{ width:48px; height:48px; border-radius:50%; background:rgba(33,194,106,.12); display:grid; place-items:center; }
+    .btn{ background:var(--kGreen); color:#000; border:0; cursor:pointer; padding:10px 16px; border-radius:999px; font-weight:600; }
+
+    .section-title{ margin:18px 0 12px; font-size:20px; font-weight:700; }
+
+    /* Heal your crop */
+    .heal-card{ background:var(--kCardAlt); border-radius:18px; padding:16px; }
+    .steps{ display:flex; align-items:center; justify-content:space-around; color:var(--text70); }
+    .step{ display:flex; flex-direction:column; align-items:center; gap:8px; font-size:12px; }
+    .step .box{ padding:12px; border-radius:14px; background:rgba(33,194,106,.12); color:var(--kGreen); display:grid; place-items:center; }
+    .arrow{ color:rgba(255,255,255,.54); font-size:16px; }
+    .cta{ margin-top:14px; width:100%; background:var(--kGreen); color:#000; border:0; cursor:pointer; padding:14px; border-radius:28px; font-weight:700; font-size:16px; }
+    input[type="file"]{display:none}
+
+    /* Grid features */
+    .grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .card{ background:var(--kCard); border-radius:18px; padding:16px; display:flex; flex-direction:column; min-height:140px; cursor:pointer; transition:transform .12s ease; }
+    .card:hover{ transform:translateY(-2px) }
+    .card .mi{ font-size:28px }
+    .card .spacer{ flex:1 }
+    .card h4{ margin:0; font-weight:700; font-size:15px }
+    .card p{ margin:6px 0 0; color:var(--text60); font-size:12px }
+    .accent-brown{ color:var(--kBrown) }
+    .accent-green{ color:var(--kGreen) }
+
+    /* Bottom chat dock */
+    .bottom-dock{ position:fixed; left:0; right:0; bottom:0; background:#0E1214; border-top-left-radius:22px; border-top-right-radius:22px; overflow:hidden; }
+    .dock-header{ display:flex; align-items:center; justify-content:space-between; padding:6px 12px; color:var(--text70); }
+    .messages{ display:none; height:180px; padding:8px 12px; overflow:auto; }
+    .messages.show{ display:block }
+    .bubble{ max-width:70%; padding:10px; margin:4px 0; border-radius:12px; word-wrap:break-word; white-space:pre-wrap; }
+    .bubble.user{ margin-left:auto; background:var(--kGreen); color:#000 }
+    .bubble.bot{ margin-right:auto; background:var(--kCardAlt); color:var(--text70) }
+    .divider{ height:1px; background:rgba(255,255,255,.06) }
+    .input-row{ display:flex; align-items:center; gap:10px; padding:6px 16px 10px; }
+    .input{ flex:1; background:none; border:0; outline:0; color:#fff; font-size:16px; }
+    .send-btn{ background:none; border:0; color:var(--kGreen); cursor:pointer; display:grid; place-items:center; }
+    .toggle-btn{ background:none; border:0; color:var(--text70); cursor:pointer; }
+
+    /* Modal (diagnosis) */
+    .modal{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.5); z-index:50; }
+    .modal.show{display:flex}
+    .dialog{ background:var(--kCard); color:#fff; border-radius:14px; width:min(520px,90%); padding:16px; }
+    .dialog h3{ margin:0 0 10px; font-weight:bold }
+    .dialog p{ margin:0 0 14px; color:var(--text70) }
+    .dialog .ok{ background:transparent; border:0; color:var(--kGreen); cursor:pointer; font-weight:700; padding:8px 12px; border-radius:8px; }
+
+    /* Slide-over panel for the 3 knowledge sections */
+    .panel{ position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; z-index:60; }
+    .panel.show{ display:block; }
+    .sheet{ position:absolute; left:0; right:0; bottom:0; top:8%; background:#0E1214; border-top-left-radius:22px; border-top-right-radius:22px; display:flex; flex-direction:column; }
+    .sheet-header{ display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid rgba(255,255,255,.06); }
+    .back-btn{ background:none; border:0; color:var(--text70); cursor:pointer; }
+    .sheet-title{ font-weight:800; font-size:18px; }
+    .search-row{ padding:10px 14px; display:flex; gap:10px; }
+    .search{ flex:1; background:var(--kCard); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:10px 12px; color:#fff; }
+    .results{ padding:10px 14px 120px; overflow:auto; height:100%; }
+    .item{ background:var(--kCard); border-radius:16px; overflow:hidden; margin-bottom:12px; border:1px solid rgba(255,255,255,.06); }
+    .thumb{ width:100%; aspect-ratio:16/9; object-fit:cover; background:#0b0e10; }
+    .item-body{ padding:12px; }
+    .item-title{ margin:0; font-weight:800; font-size:16px; }
+    .item-summary{ margin:6px 0; color:var(--text70); }
+    .tags{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 0; }
+    .tag{ font-size:12px; background:rgba(255,255,255,.08); padding:4px 8px; border-radius:999px; color:#fff; }
+    .more{ margin-top:8px; color:var(--kGreen); cursor:pointer; font-weight:700; }
+    .details{ display:none; color:var(--text70); margin-top:6px; }
+    .links{ display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; }
+    .link{ font-size:12px; color:#91f7bb; text-decoration:none; border-bottom:1px dotted #91f7bb; }
+
+    .empty{ color:var(--text70); text-align:center; padding:20px 10px; }
+    .fallback{ margin-top:10px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+  </style>
+</head>
+<body>
+  <!-- Splash -->
+  <div class="splash" id="splash">
+    <div class="center" style="text-align:center">
+      <span class="material-icons icon">spa</span>
+      <h1>AgriSakha</h1>
+      <p>Your farming companion</p>
+    </div>
+  </div>
+
+  <!-- Main Page -->
+  <div class="page" id="page" style="display:none">
+    <div class="content">
+      <!-- Header -->
+      <div class="header-card">
+        <div class="logo"><span class="material-icons">spa</span></div>
+        <div class="grow">
+          <p class="title">AgriSakha</p>
+          <p class="subtitle">your field-side farming companion</p>
+        </div>
+        <button class="icon-btn" title="Notifications">
+          <span class="material-icons">notifications_none</span>
+        </button>
+      </div>
+
+      <!-- Weather -->
+      <div class="weather">
+        <div class="circle"><span class="material-icons" style="color:var(--kGreen);font-size:28px">wb_sunny</span></div>
+        <div class="grow">
+          <div style="font-weight:700;font-size:16px">Today</div>
+          <div style="color:var(--text70)">Clear • 24°C / 20°C</div>
+        </div>
+        <button class="btn" onclick="alert('Location permission is not required for this demo.')">Allow</button>
+      </div>
+
+      <!-- Heal your crop -->
+      <div class="section-title">Heal your crop</div>
+      <div class="heal-card">
+        <div class="steps">
+          <div class="step"><div class="box"><span class="material-icons">image</span></div><div>Upload</div></div>
+          <span class="material-icons arrow">arrow_forward_ios</span>
+          <div class="step"><div class="box"><span class="material-icons">analytics</span></div><div>Diagnose</div></div>
+          <span class="material-icons arrow">arrow_forward_ios</span>
+          <div class="step"><div class="box"><span class="material-icons">medical_services</span></div><div>Advice</div></div>
+        </div>
+        <button class="cta" id="uploadBtn">Upload a picture</button>
+        <input id="fileInput" type="file" accept="image/*" />
+      </div>
+
+      <!-- Smart tools -->
+      <div class="section-title">Smart tools</div>
+      <div class="grid">
+        <div class="card" data-open="irrigation">
+          <span class="material-icons mi accent-green">water_drop</span>
+          <div class="spacer"></div>
+          <h4>Irrigation Advice</h4><p>Open</p>
+        </div>
+        <div class="card" data-open="soil">
+          <span class="material-icons mi accent-brown">grass</span>
+          <div class="spacer"></div>
+          <h4>Soil &amp; Nutrients</h4><p>Open</p>
+        </div>
+        <div class="card" data-open="pest">
+          <span class="material-icons mi accent-green">bug_report</span>
+          <div class="spacer"></div>
+          <h4>Pest &amp; Disease</h4><p>Open</p>
+        </div>
+        <div class="card" data-open="voice">
+          <span class="material-icons mi accent-green">mic_none</span>
+          <div class="spacer"></div>
+          <h4>Voice Assistant</h4><p>Open</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Chat Dock -->
+    <div class="bottom-dock" id="dock">
+      <div class="dock-header">
+        <div><span class="material-icons" style="vertical-align:middle">smart_toy</span> <span style="opacity:.8">Agri Chat</span></div>
+        <div>
+          <button class="toggle-btn" id="minBtn" title="Collapse"><span class="material-icons">expand_more</span></button>
+          <button class="toggle-btn" id="closeBtn" title="Close"><span class="material-icons">close</span></button>
+        </div>
+      </div>
+      <div class="messages" id="messages"></div>
+      <div class="divider"></div>
+      <div class="input-row">
+        <input id="chatInput" class="input" type="text" placeholder="Ask AgriSakha..." />
+        <button id="sendBtn" class="send-btn" title="Send"><span class="material-icons">send</span></button>
+      </div>
+    </div>
+
+    <!-- Chat reopen button -->
+    <button id="reopenChat" title="Open chat" style="display:none; position:fixed; right:12px; bottom:12px; background:var(--kGreen); color:#000; border:0; border-radius:999px; width:52px; height:52px; box-shadow:0 6px 20px rgba(0,0,0,.3); cursor:pointer;">
+      <span class="material-icons">chat</span>
+    </button>
+  </div>
+
+  <!-- Diagnosis modal -->
+  <div class="modal" id="modal">
+    <div class="dialog">
+      <h3>Diagnosis</h3>
+      <p id="modalText"></p>
+      <div style="text-align:right"><button class="ok" id="modalOk">OK</button></div>
+    </div>
+  </div>
+
+  <!-- Slide-over Panel -->
+  <div class="panel" id="panel">
+    <div class="sheet">
+      <div class="sheet-header">
+        <button class="back-btn" id="backPanel"><span class="material-icons">arrow_back</span></button>
+        <div class="sheet-title" id="panelTitle">Title</div>
+      </div>
+      <div class="search-row">
+        <input id="panelSearch" class="search" type="search" placeholder="Search..." />
+        <button class="btn" id="panelSearchBtn">Search</button>
+      </div>
+      <div class="results" id="panelResults"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ====== CONFIG: set your Flask URL ====== */
+    const backendUrl = "http://192.168.1.2:8000"; // change if your server is elsewhere
+
+    /* ====== Splash ====== */
+    const splash = document.getElementById('splash');
+    const page = document.getElementById('page');
+    setTimeout(()=>{ splash.style.display='none'; page.style.display='block'; }, 800);
+
+    /* ====== Helpers ====== */
+    const qs = s => document.querySelector(s);
+    const messagesEl = qs('#messages');
+    const chatInput = qs('#chatInput');
+    const sendBtn = qs('#sendBtn');
+
+    function addMessage(text, who){
+      const b = document.createElement('div');
+      b.className = 'bubble ' + (who==='user'?'user':'bot');
+      b.textContent = text;
+      messagesEl.appendChild(b);
+      messagesEl.classList.add('show');
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function showDialog(text){
+      qs('#modalText').textContent = text;
+      qs('#modal').classList.add('show');
+    }
+    qs('#modalOk').addEventListener('click', ()=> qs('#modal').classList.remove('show'));
+
+    /* ====== Disease Upload ====== */
+    const fileInput = qs('#fileInput');
+    qs('#uploadBtn').addEventListener('click', ()=> fileInput.click());
+    fileInput.addEventListener('change', async ()=>{
+      if(!fileInput.files.length) return;
+      try{
+        const fd = new FormData();
+        fd.append('file', fileInput.files[0]);
+        const predRes = await fetch(`${backendUrl}/predict`, { method:'POST', body: fd });
+        const predJson = await predRes.json();
+        if(predJson.status !== 'success'){
+          showDialog(`Error: ${predJson.message || 'Prediction failed'}`);
+          return;
+        }
+        const diseaseResult = predJson.predicted_disease || 'Unknown';
+        // Tiny chat call just to keep flow similar (ok to remove)
+        const chatRes = await fetch(`${backendUrl}/chat`, {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ message: diseaseResult })
+        });
+        const chatJson = await chatRes.json();
+        const advice = chatJson.answer || diseaseResult;
+        showDialog(`${diseaseResult}\n\n${advice}`);
+      }catch(e){ showDialog('Error: ' + e.message); }
+      finally{ fileInput.value = ''; }
+    });
+
+    /* ====== Chat Dock: send/collapse/close ====== */
+    async function sendChat(){
+      const text = chatInput.value.trim();
+      if(!text) return;
+      addMessage(text,'user');
+      chatInput.value = '';
+      try{
+        const res = await fetch(`${backendUrl}/chat`, {
+          method:'POST',
+          headers:{ 'Content-Type':'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+        const data = await res.json();
+        const reply = data.answer || "Sorry, I didn't understand.";
+        addMessage(reply,'bot');
+      }catch(e){ addMessage('Error: ' + e.message,'bot'); }
+    }
+    sendBtn.addEventListener('click', sendChat);
+    chatInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); sendChat(); }});
+
+    // collapse/expand
+    const dock = qs('#dock');
+    const minBtn = qs('#minBtn');
+    const closeBtn = qs('#closeBtn');
+    const reopenBtn = qs('#reopenChat');
+
+    let collapsed = false;
+    minBtn.addEventListener('click', ()=>{
+      collapsed = !collapsed;
+      messagesEl.style.display = collapsed ? 'none' : (messagesEl.classList.contains('show') ? 'block' : 'none');
+      minBtn.innerHTML = `<span class="material-icons">${collapsed ? 'expand_less' : 'expand_more'}</span>`;
+    });
+    closeBtn.addEventListener('click', ()=>{
+      dock.style.display = 'none';
+      reopenBtn.style.display = 'block';
+    });
+    reopenBtn.addEventListener('click', ()=>{
+      dock.style.display = 'block';
+      reopenBtn.style.display = 'none';
+    });
+
+    /* ====== Slide-over Panel (Irrigation / Soil / Pest) ====== */
+    const panel = qs('#panel');
+    const panelTitle = qs('#panelTitle');
+    const panelResults = qs('#panelResults');
+    const panelSearch = qs('#panelSearch');
+
+    let currentCat = null;
+
+    async function loadCategory(cat, q=""){
+      const url = `${backendUrl}/knowledge/${cat}${q?`?q=${encodeURIComponent(q)}`:''}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      panelResults.innerHTML = '';
+      if(data.items && data.items.length){
+        data.items.forEach(item=>{
+          const div = document.createElement('div');
+          div.className = 'item';
+          div.innerHTML = `
+            
+            <div class="item-body">
+              <h4 class="item-title">${item.title}</h4>
+              <div class="item-summary">${item.summary}</div>
+              <div class="tags">${(item.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+              <div class="more">Show details</div>
+              <div class="details">${item.details || ''}${
+                (item.links && item.links.length)
+                  ? `<div class="links">${item.links.map(l=>`<a class="link" target="_blank" rel="noopener" href="${l.url}">${l.label}</a>`).join('')}</div>` : ''
+              }</div>
+            </div>`;
+          const more = div.querySelector('.more');
+          const details = div.querySelector('.details');
+          let open = false;
+          more.addEventListener('click', ()=>{
+            open = !open;
+            details.style.display = open ? 'block' : 'none';
+            more.textContent = open ? 'Hide details' : 'Show details';
+          });
+          panelResults.appendChild(div);
+        });
+      } else {
+        const wrap = document.createElement('div');
+        wrap.className = 'empty';
+        wrap.innerHTML = `
+          <div>No results in our database for “${q || ''}”.</div>
+          <div class="fallback">${
+            (data.suggested_links||[]).map(l=>`<a target="_blank" rel="noopener" class="link" href="${l.url}">${l.label}</a>`).join('')
+          }</div>`;
+        panelResults.appendChild(wrap);
+      }
+    }
+
+    function openPanel(cat){
+      currentCat = cat;
+      panelTitle.textContent = cat === 'irrigation' ? 'Irrigation Advice'
+        : cat === 'soil' ? 'Soil & Nutrients'
+        : cat === 'pest' ? 'Pest & Disease'
+        : 'Info';
+      panel.classList.add('show');
+      panelSearch.value = '';
+      loadCategory(cat, '');
+    }
+    function closePanel(){ panel.classList.remove('show'); }
+
+    qs('#backPanel').addEventListener('click', closePanel);
+    qs('#panelSearchBtn').addEventListener('click', ()=> loadCategory(currentCat, panelSearch.value.trim()));
+    panelSearch.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); loadCategory(currentCat, panelSearch.value.trim()); }});
+
+    // open from cards
+    document.querySelectorAll('.card[data-open]').forEach(c=>{
+      c.addEventListener('click', ()=>{
+        const t = c.getAttribute('data-open');
+        if(t==='voice'){
+          alert('Voice assistant stub. (We’re focusing on the 3 new sections.)');
+        } else {
+          openPanel(t);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
